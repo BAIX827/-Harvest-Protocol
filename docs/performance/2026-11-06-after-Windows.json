@@ -1,0 +1,122 @@
+{
+	"cases": [
+		{
+			"bytes": 51237,
+			"guidance_us": 339.466666666667,
+			"hidden_panels_us": 1.06666666666667,
+			"ledger": 1,
+			"native_frames": [
+				{
+					"p50_us": 686,
+					"p95_us": 1193,
+					"panel": "farm"
+				},
+				{
+					"p50_us": 951,
+					"p95_us": 1101,
+					"panel": "E"
+				},
+				{
+					"p50_us": 897,
+					"p95_us": 1036,
+					"panel": "T"
+				},
+				{
+					"p50_us": 803,
+					"p95_us": 952,
+					"panel": "H"
+				}
+			],
+			"read_ok": true,
+			"read_us": 9572,
+			"rows_us": 59.4666666666667,
+			"save_ok": true,
+			"save_us": 40777,
+			"simulation": [
+				{
+					"advance_step_us": 2370.56666666667,
+					"speed": 1,
+					"weather": "clear"
+				},
+				{
+					"advance_step_us": 2404.36666666667,
+					"speed": 1,
+					"weather": "rain"
+				},
+				{
+					"advance_step_us": 2358.2,
+					"speed": 12,
+					"weather": "clear"
+				},
+				{
+					"advance_step_us": 2383.3,
+					"speed": 12,
+					"weather": "rain"
+				}
+			],
+			"totals_us": 1.43333333333333
+		},
+		{
+			"bytes": 2210149,
+			"guidance_us": 343.3,
+			"hidden_panels_us": 1.2,
+			"ledger": 10001,
+			"native_frames": [
+				{
+					"p50_us": 547,
+					"p95_us": 820,
+					"panel": "farm"
+				},
+				{
+					"p50_us": 946,
+					"p95_us": 1322,
+					"panel": "E"
+				},
+				{
+					"p50_us": 880,
+					"p95_us": 1265,
+					"panel": "T"
+				},
+				{
+					"p50_us": 808,
+					"p95_us": 1067,
+					"panel": "H"
+				}
+			],
+			"read_ok": true,
+			"read_us": 302866,
+			"rows_us": 56.4333333333333,
+			"save_ok": true,
+			"save_us": 917232,
+			"simulation": [
+				{
+					"advance_step_us": 2385.9,
+					"speed": 1,
+					"weather": "clear"
+				},
+				{
+					"advance_step_us": 2420.7,
+					"speed": 1,
+					"weather": "rain"
+				},
+				{
+					"advance_step_us": 2526.7,
+					"speed": 12,
+					"weather": "clear"
+				},
+				{
+					"advance_step_us": 2531.06666666667,
+					"speed": 12,
+					"weather": "rain"
+				}
+			],
+			"totals_us": 1.5
+		}
+	],
+	"cpu": "Intel(R) Core(TM) i9-14900HX",
+	"display": "Windows",
+	"engine": "4.7.2-stable (official)",
+	"fixture": "production buy/return, 30 function repetitions; fixed 5-minute steps; isolated slots",
+	"label": "after",
+	"os": "Windows"
+}

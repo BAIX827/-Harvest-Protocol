@@ -1,7 +1,7 @@
 param([string]$ZipPath = '')
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
-if ($ZipPath -eq '') { $ZipPath = Join-Path $projectRoot 'builds\Fieldworks-0.1.0-playtest.1-windows-x86_64.zip' }
+if ($ZipPath -eq '') { $ZipPath = Join-Path $projectRoot 'builds\Fieldworks-0.1.0-playtest.3-windows-x86_64.zip' }
 $ZipPath = (Resolve-Path -LiteralPath $ZipPath).Path
 $qaRoot = Join-Path $projectRoot ('tmp\qa\windows-package-' + [guid]::NewGuid().ToString('N'))
 # Exercise a path with spaces and non-ASCII text even on Windows PowerShell 5.1.

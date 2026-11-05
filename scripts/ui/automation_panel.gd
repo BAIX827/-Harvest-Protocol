@@ -32,6 +32,7 @@ var receipt_label: Label
 var log_label: RichTextLabel
 var chart: Chart
 var next_label: Label
+var _display_edges: Array = []
 
 
 func setup(shared_controller: Controller, shared_economy: RefCounted) -> void:
@@ -211,6 +212,7 @@ func _result(result: Dictionary) -> void:
 
 
 func _refresh() -> void:
+	if not visible: return
 	if next_label != null:
 		next_label.text = Tutorial.automatic_hint(economy.farm, controller.network, controller.sensor.current(economy.clock.total_minutes), controller.sensor.point(), economy.clock.paused)
 	if graph == null: return
@@ -223,10 +225,12 @@ func _refresh() -> void:
 	mode_button.text = "切换手动（当前自动）" if state.mode == "auto" else "切换自动（当前手动）"
 	mode_button.disabled = not state.installed
 	pause_button.text = "继续 [空格]" if economy.clock.paused else "暂停 [空格]"
-	graph.clear_connections()
-	for edge in state.edges:
-		var pair: PackedStringArray = edge.split(">")
-		graph.connect_node(pair[0], 0, pair[1], 0)
+	if _display_edges != state.edges:
+		graph.clear_connections()
+		for edge in state.edges:
+			var pair: PackedStringArray = edge.split(">")
+			graph.connect_node(pair[0], 0, pair[1], 0)
+		_display_edges = state.edges.duplicate()
 	var measured := controller.sensor.control_reading(economy.clock.total_minutes)
 	node_labels.sensor.text = "有效读数 %.2f%%\n地块 (%d,%d)" % [measured.value, controller.sensor.point().x + 1, controller.sensor.point().y + 1] if measured.valid else "无效测量\n" + measured.reason
 	node_labels.decision.text = "< %.1f%% 启动\n≥ %.1f%% 停止\n中间保持前态" % [state.start, state.stop]

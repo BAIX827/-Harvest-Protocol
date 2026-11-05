@@ -48,6 +48,7 @@ var watering_charges: int = CAN_CAPACITY
 var cash: int = int(EconomyCatalog.config().starting_cash)
 var parts_stock: Dictionary = {}
 var ledger: Array[Dictionary] = []
+var ledger_generation: int = 0 # Runtime cache invalidation, never serialized.
 var next_transaction_id: int = 2
 var trade_in_progress: bool = false
 var sensor: Dictionary = SensorCatalog.initial_state()

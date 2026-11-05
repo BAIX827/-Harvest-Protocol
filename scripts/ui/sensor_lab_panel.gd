@@ -307,6 +307,7 @@ func experiment_hint() -> String:
 
 
 func _refresh() -> void:
+	if not visible: return
 	if tabs == null or task_label == null: return
 	var state: Dictionary = controller.farm.learning
 	var lab: Dictionary = state.lab

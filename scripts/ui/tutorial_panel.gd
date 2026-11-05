@@ -8,6 +8,8 @@ signal closed
 signal navigation_requested(destination: String)
 const Controller = preload("res://scripts/progression/tutorial_controller.gd")
 const Catalog = preload("res://scripts/engineering/module_catalog.gd")
+const ComparisonPanel = preload("res://scripts/ui/comparison_panel.gd")
+var comparison_panel: ComparisonPanel
 var controller: Controller
 var _frame: Panel
 var tabs: TabContainer
@@ -187,7 +189,10 @@ func _build() -> void:
 	recovery_button = _button("领取应急生菜 ×1 + 补水备用金 2 币", func() -> void: _result(controller.economy.recover()))
 	operations.add_child(recovery_button)
 	operations.add_child(_paragraph("应急领取需无种子、无在田作物、无收成且买不起最低价种子。只在明确点击后记账；持有或种下该种子后不能重复领取。"))
-	receipt_label = _paragraph("H 保持实际时间；可用空格暂停后查看经营记录。")
+	var experiments := _tab("公平试验与挑战")
+	comparison_panel = ComparisonPanel.new()
+	experiments.add_child(comparison_panel)
+	receipt_label = _paragraph("H 保持实际时间；可用空格暂停后查看经营记录。公平试验单独模拟，不推进农场。")
 	column.add_child(receipt_label)
 
 
@@ -197,6 +202,7 @@ func _result(result: Dictionary) -> void:
 
 
 func _refresh() -> void:
+	if not visible: return
 	if tabs == null: return
 	var farm := controller.farm
 	var state: Dictionary = farm.journey

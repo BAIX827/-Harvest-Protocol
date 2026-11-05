@@ -113,6 +113,9 @@ func refill(kind: String) -> Dictionary:
 	var resource: String = "water_l" if kind == "tank" else "energy_wh"
 	var loaded: String = "water_loaded_l" if kind == "tank" else "energy_loaded_wh"
 	var quantity := network.capacity(kind) - float(farm.engineering[resource])
+	var description := "水箱补水 %.2f L" % quantity if kind == "tank" else "电池充电 %.2f Wh" % quantity
+	var capacity := economy.capacity_error("water" if kind == "tank" else "energy", description, -fee, [])
+	if not capacity.is_empty(): return _reject(capacity)
 	farm.trade_in_progress = true
 	farm.cash -= fee
 	farm.engineering[loaded] += quantity

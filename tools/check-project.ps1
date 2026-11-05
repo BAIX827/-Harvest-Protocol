@@ -40,6 +40,9 @@ Invoke-GodotCheck -CheckName 'learning' -EngineArguments @('--headless', '--path
 Invoke-GodotCheck -CheckName 'tutorial' -EngineArguments @('--headless', '--path', $projectRoot, '--script', 'res://tests/test_tutorial.gd') -SuccessMarker 'FIELDWORKS_TUTORIAL_TESTS_OK'
 Invoke-GodotCheck -CheckName 'presentation' -EngineArguments @('--headless', '--path', $projectRoot, '--script', 'res://tests/test_presentation.gd') -SuccessMarker 'FIELDWORKS_PRESENTATION_TESTS_OK'
 Invoke-GodotCheck -CheckName 'playtest-feedback' -EngineArguments @('--headless', '--path', $projectRoot, '--script', 'res://tests/test_playtest_feedback.gd') -SuccessMarker 'FIELDWORKS_PLAYTEST_FEEDBACK_OK'
+Invoke-GodotCheck -CheckName 'ledger-limits' -EngineArguments @('--headless', '--path', $projectRoot, '--script', 'res://tests/test_ledger_limits.gd') -SuccessMarker 'FIELDWORKS_LEDGER_LIMITS_OK'
+Invoke-GodotCheck -CheckName 'comparison' -EngineArguments @('--headless', '--path', $projectRoot, '--script', 'res://tests/test_comparison.gd') -SuccessMarker 'FIELDWORKS_COMPARISON_OK'
+Invoke-GodotCheck -CheckName 'recovery' -EngineArguments @('--headless', '--path', $projectRoot, '--script', 'res://tests/test_recovery.gd') -SuccessMarker 'FIELDWORKS_RECOVERY_OK'
 $saveProcessDirectory = Join-Path $qaDirectory ('save-process-' + [guid]::NewGuid().ToString('N'))
 Invoke-GodotCheck -CheckName 'save-write-process' -EngineArguments @('--headless', '--path', $projectRoot, '--script', 'res://tests/test_save_process.gd', '--', 'write', $saveProcessDirectory) -SuccessMarker 'FIELDWORKS_SAVE_PROCESS_WRITE_OK'
 Invoke-GodotCheck -CheckName 'save-read-process' -EngineArguments @('--headless', '--path', $projectRoot, '--script', 'res://tests/test_save_process.gd', '--', 'read', $saveProcessDirectory) -SuccessMarker 'FIELDWORKS_SAVE_PROCESS_READ_OK'

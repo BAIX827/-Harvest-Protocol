@@ -28,13 +28,10 @@ func rows() -> Array:
 	for id in Farm.SEED_ORDER: harvests += int(farm.produce_stock[id])
 	for plot in farm.plots:
 		if not plot.crop.is_empty(): standing += 1
-	var sales: int = 0
-	var purchases: int = 0
-	for entry in farm.ledger:
-		if entry.category == "produce_sale":
-			sales += 1
-			for item in entry.items: harvests += int(item.quantity)
-		if entry.category == "seed_purchase": purchases += 1
+	var progress := economy.progress_totals()
+	harvests += int(progress.harvests)
+	var sales: int = progress.sales
+	var purchases: int = progress.purchases
 	var state: Dictionary = farm.journey
 	var conditions := {"plant": (standing > 0 or harvests > 0) and state.manual.water > 0,
 		"harvest": harvests > 0, "sell": sales > 0, "restock": purchases > 0,
@@ -89,7 +86,7 @@ func hint() -> String:
 		if farm.journey.improvement.baseline.is_empty(): return "在 H 点击开始自主调整，记录当前规则；然后去 T 亲自改一组合理阈值，继续观察新规则实际自动出水。"
 		if farm.journey.improvement.change.is_empty(): return "去 T 修改不同于试验起点的阈值并应用。保持有效测量和自动模式；可根据当前读数选择启动值，避免中间区间一直停泵。"
 		return "新阈值已记录。继续模拟并排除缺水断电，只有新规则下实际自动出水、耗电和有效采样才完成验证。"
-	return "已经完成种植销售、补购、手动供水、校准、自动化、故障恢复与自主调整。H 可看真实经营对照，继续种植或调整方案。"
+	return "已经完成首轮路线。按 H → 公平试验与挑战，比较不同阈值，尝试限水保产和稳定照料；也可继续自由种植。"
 
 
 func care_hint(point: Vector2i, first_water: bool = false) -> String:
@@ -104,6 +101,20 @@ func care_hint(point: Vector2i, first_water: bool = false) -> String:
 		return prefix + "现在不用浇水；一次 +%.0f 个百分点会超过适宜上限。可选 12× 等到 ≤%.0f%% 再浇。%s" % [Tools.WATER_INCREMENT, safe_at, "首项目标仍需一次成功人工浇水，等待不会扣种子。" if first_water else "雨后同样先等水分回落。"]
 	if farm.watering_charges <= 0: return prefix + "水壶空了，先靠近池塘，选 4 点击水面补满（2 币）。"
 	return prefix + "下一步：走近后按 4 点击浇一次，预计到 %.1f%%；再等生长，避免连续浇。%s" % [minf(Farm.MAX_MOISTURE, moisture + Tools.WATER_INCREMENT), "成功人工浇水才完成首项目标。" if first_water else "成熟后按 5 收获。"]
+
+
+func spatial_target() -> Dictionary:
+	var id: String = current().id
+	if id in ["plant", "harvest"]:
+		return {"cell": target(), "title": "走近目标田，按 2 翻土 / 3 播种；照料看顶部水分提示" if id == "plant" else "走近目标作物，成熟后按 5 收获", "coverage": false}
+	if id in ["manual", "experiment", "auto", "fault", "improve"]:
+		for y in range(Network.COVERAGE.position.y, Network.COVERAGE.end.y):
+			for x in range(Network.COVERAGE.position.x, Network.COVERAGE.end.x):
+				var point := Vector2i(x, y)
+				if not farm.plot_at(point).tilled:
+					return {"cell": point, "title": "工程覆盖区：走近金色目标按 2 翻土；探头在 I 设置到已翻土地", "coverage": true}
+		return {"cell": Network.COVERAGE.position, "title": "工程覆盖区：I 核对探头坐标，E 核对管路水电，T 核对保护原因", "coverage": true}
+	return {"cell": Farm.INVALID_CELL, "title": "", "coverage": false}
 
 
 static func assembly_hint(state: Farm, network: Network, paused: bool) -> String:

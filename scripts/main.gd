@@ -11,6 +11,7 @@ const AutomationPanel = preload("res://scripts/ui/automation_panel.gd")
 const SensorLabPanel = preload("res://scripts/ui/sensor_lab_panel.gd")
 const TutorialPanel = preload("res://scripts/ui/tutorial_panel.gd")
 const SaveService = preload("res://scripts/persistence/save_service.gd")
+const UserPreferences = preload("res://scripts/persistence/user_preferences.gd")
 const CTheme = preload("res://scripts/ui/c_theme.gd")
 const Presentation = preload("res://scripts/ui/system_presentation.gd")
 
@@ -77,6 +78,16 @@ var _dialog_active: bool = false
 var _dialog_was_paused: bool = false
 var _dialog_effective_pause: bool = false
 var _dialog_interaction: bool = true
+var recovery_service: SaveService
+var preferences: UserPreferences
+var recovery_button: Button
+var recovery_status: Label
+var new_farm_dialog: ConfirmationDialog
+var _pending_action: String = "load"
+var _recovery_seconds: float = 0.0
+var _recovery_message: String = "自动恢复：有游玩进度时每 2 分钟写入独立槽"
+var _loaded_recovery: bool = false
+const RECOVERY_INTERVAL: float = 120.0
 
 
 func _ready() -> void:
@@ -98,9 +109,12 @@ func _ready() -> void:
 			return
 		set_meta("save_path", verification_directory.path_join("farm-v6.json"))
 	save_service = SaveService.new(str(get_meta("save_path", SaveService.DEFAULT_PATH)))
+	recovery_service = SaveService.new(save_service.path.get_basename() + ".recovery.json")
+	preferences = UserPreferences.new(save_service.path + ".preferences.cfg" if has_meta("save_path") else "user://preferences.cfg")
 	_setup_theme()
 	_build_interface()
 	_setup_save_ui()
+	_setup_preferences()
 	get_tree().set_auto_accept_quit(false)
 	if not verification_directory.is_empty():
 		_release_verifier = load("res://scripts/verification/release_verifier.gd").new()
@@ -320,7 +334,16 @@ func _build_interface() -> void:
 	save_status = _label("尚未存档", 14, MUTED)
 	save_status.tooltip_text = save_service.path
 	column.add_child(save_status)
+	var recovery_row := HBoxContainer.new()
+	column.add_child(recovery_row)
+	recovery_button = _button("恢复点", _request_recovery)
+	recovery_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	recovery_row.add_child(recovery_button)
+	recovery_row.add_child(_button("新农场", _request_new_farm))
+	recovery_status = _paragraph(_recovery_message, 12, MUTED)
+	column.add_child(recovery_status)
 	_feedback_label = _label("先走近入口右上的目标地块，按 2 翻土；顶部会提示下一步和浇水时机。", 17, MUTED)
+	_feedback_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	root.add_child(_feedback_label)
 	_refresh_inspector(farm_view.selected_cell)
 	_refresh_player(farm_view.player.cell())
@@ -392,6 +415,13 @@ func _build_interface() -> void:
 
 
 func _setup_save_ui() -> void:
+	new_farm_dialog = ConfirmationDialog.new()
+	new_farm_dialog.title = "开始新农场"
+	new_farm_dialog.ok_button_text = "开始新农场"
+	new_farm_dialog.cancel_button_text = "取消"
+	new_farm_dialog.confirmed.connect(_confirm_new_farm)
+	new_farm_dialog.canceled.connect(_cancel_dialog)
+	add_child(new_farm_dialog)
 	load_dialog = ConfirmationDialog.new()
 	load_dialog.title = "读取农场"
 	load_dialog.ok_button_text = "读取"
@@ -422,9 +452,9 @@ func _setup_save_ui() -> void:
 	farm_view.presentation_changed.connect(_mark_dirty)
 	farm_view.player_position_changed.connect(_manual_progress)
 	farm_view.simulation.clock.controls_changed.connect(func() -> void: _check_controls_dirty.call_deferred())
-	if save_service.exists() and not _smoke_test and _capture_path.is_empty():
+	if (save_service.exists() or recovery_service.exists()) and not _smoke_test and _capture_path.is_empty():
 		farm_view.simulation.clock.set_paused(true)
-		_show_feedback("发现已有存档，按 F9 继续上次农场；当前未自动读取或覆盖。")
+		_show_feedback("发现已有存档，按 F9 继续；也可点击恢复点，当前未自动读取或覆盖。" if save_service.exists() else "发现独立自动恢复点，点击「恢复点」确认继续；当前未自动覆盖。")
 	_refresh_save_status()
 
 
@@ -454,8 +484,12 @@ func _check_controls_dirty() -> void:
 
 func _refresh_save_status() -> void:
 	if save_status == null: return
+	if recovery_button != null: recovery_button.disabled = not recovery_service.exists()
+	if recovery_status != null: recovery_status.text = _recovery_message
 	load_button.disabled = not save_service.exists()
-	if _loaded_backup:
+	if _loaded_recovery:
+		save_status.text = "自动恢复点已读取 · F5 另存为手动进度"
+	elif _loaded_backup:
 		save_status.text = "备份已恢复 · 请按 F5 保存"
 	elif _loaded_legacy:
 		save_status.text = "旧版已导入 · 请按 F5 保存"
@@ -463,6 +497,8 @@ func _refresh_save_status() -> void:
 		save_status.text = "%s · 上次 %s" % ["未保存进度" if _dirty else "已保存", _stamp(_saved_minute)]
 	elif save_service.exists() and not _has_progress:
 		save_status.text = "已有存档 · 按 F9 继续"
+	elif recovery_service.exists() and not _has_progress:
+		save_status.text = "有自动恢复点 · 点击恢复点继续"
 	else:
 		save_status.text = "当前进度尚未保存"
 
@@ -482,6 +518,7 @@ func _save_game() -> Dictionary:
 		_has_progress = true
 		_loaded_backup = false
 		_loaded_legacy = false
+		_loaded_recovery = false
 		_saved_minute = farm_view.simulation.clock.total_minutes
 		_saved_controls = {"speed": farm_view.simulation.clock.speed, "paused": _effective_pause()}
 		_refresh_save_status()
@@ -504,6 +541,7 @@ func _post_save_message(message: String) -> void:
 
 func _request_load() -> void:
 	if _dialog_active: return
+	_pending_action = "load"
 	_pending_backup = false
 	var primary := save_service.read()
 	if not primary.ok:
@@ -535,6 +573,7 @@ func _begin_dialog(dialog: ConfirmationDialog, message: String) -> void:
 func _cancel_dialog() -> void:
 	load_dialog.hide()
 	quit_dialog.hide()
+	new_farm_dialog.hide()
 	farm_view.simulation.clock.set_paused(_dialog_was_paused)
 	farm_view.interaction_enabled = _dialog_interaction
 	_dialog_active = false
@@ -542,7 +581,8 @@ func _cancel_dialog() -> void:
 
 
 func _confirm_load() -> void:
-	_perform_load(_pending_backup)
+	if _pending_action == "recovery": _perform_recovery()
+	else: _perform_load(_pending_backup)
 
 
 func _perform_load(use_backup: bool) -> void:
@@ -551,6 +591,10 @@ func _perform_load(use_backup: bool) -> void:
 		if _dialog_active: _cancel_dialog()
 		_post_save_message("读取失败：" + result.message + " 当前农场保持不变。")
 		return
+	_apply_loaded(result, use_backup)
+
+
+func _apply_loaded(result: Dictionary, use_backup: bool) -> bool:
 	_restoring = true
 	load_dialog.hide()
 	quit_dialog.hide()
@@ -565,10 +609,11 @@ func _perform_load(use_backup: bool) -> void:
 	_restoring = false
 	if not applied.ok:
 		_post_save_message("读取失败：" + applied.message)
-		return
+		return false
 	farm_view.interaction_enabled = true
 	_has_progress = true
 	_loaded_legacy = result.get("legacy", false)
+	_loaded_recovery = false
 	_dirty = use_backup or _loaded_legacy
 	_loaded_backup = use_backup
 	_saved_minute = int(result.game_minutes)
@@ -578,6 +623,79 @@ func _perform_load(use_backup: bool) -> void:
 	var prefix: String = "已恢复备份，请按 F5 保存" if use_backup else ("旧版已导入，请按 F5 保存" if _loaded_legacy else "已读取农场")
 	_post_save_message("%s：%s。" % [prefix, _stamp(_saved_minute)])
 	farm_view.grab_focus()
+	return true
+
+
+func _setup_preferences() -> void:
+	if _smoke_test or not _capture_path.is_empty(): return
+	var values := preferences.read()
+	farm_view.zoom_level = values.zoom
+	farm_view.action_audio.enabled = values.sound
+	_refresh_view_controls()
+	if not values.ok: _post_save_message(values.message)
+	farm_view.view_controls_changed.connect(_save_preferences)
+
+
+func _save_preferences() -> void:
+	var result := preferences.save(farm_view.zoom_level, farm_view.action_audio.enabled)
+	if not result.ok: _post_save_message(result.message)
+
+
+func _save_recovery() -> Dictionary:
+	var result := recovery_service.save(farm_view, _effective_pause())
+	_recovery_message = "自动恢复点：%s（独立于手动档）" % _stamp(farm_view.simulation.clock.total_minutes) if result.ok else "自动恢复失败：" + result.message
+	_refresh_save_status()
+	if not result.ok: _post_save_message(_recovery_message)
+	return result
+
+
+func _request_recovery() -> void:
+	if _dialog_active: return
+	_pending_action = "recovery"
+	_pending_backup = false
+	var result := recovery_service.read()
+	if not result.ok:
+		_pending_backup = true
+		result = recovery_service.read(true)
+	if not result.ok:
+		_post_save_message("自动恢复点无法读取：" + result.message + " 当前农场保持不变。")
+		return
+	_begin_dialog(load_dialog, "读取%s自动恢复点（%s）？\n当前未保存进度将被替换；手动存档文件不变。\n读取后可按 F5 明确保存为手动进度。" % ["备用" if _pending_backup else "", _stamp(result.game_minutes)])
+
+
+func _perform_recovery() -> void:
+	var result := recovery_service.read(_pending_backup)
+	if not result.ok:
+		if _dialog_active: _cancel_dialog()
+		_post_save_message("自动恢复失败：" + result.message)
+		return
+	if _apply_loaded(result, _pending_backup):
+		_loaded_recovery = true
+		_dirty = true
+		_recovery_seconds = 0.0
+		_refresh_save_status()
+		_post_save_message("已读取自动恢复点，手动档未改变；F5 可保存当前进度。")
+
+
+func _request_new_farm() -> void:
+	if _dialog_active: return
+	_begin_dialog(new_farm_dialog, "开始新的农场？当前未保存的进度将被替换。\n手动存档和现有恢复点暂时保留；如需保留当前未保存进度，请取消后先 F5 保存。\n新农场的 F5 会更新手动档；游玩后的定时恢复会更新自动槽。")
+
+
+func _confirm_new_farm() -> void:
+	var fresh := FarmView.new()
+	var result := SaveService.Codec.validate(SaveService.Codec.capture(fresh))
+	fresh.free()
+	result = {"ok": result.ok, "candidate": result, "saved_at": "", "path": "", "game_minutes": 480}
+	new_farm_dialog.hide()
+	if _apply_loaded(result, false):
+		_has_progress = false
+		_dirty = true
+		_loaded_recovery = false
+		_saved_minute = -1
+		_recovery_seconds = 0.0
+		_refresh_save_status()
+		_post_save_message("新农场已开始，旧文件保留；F9 读取手动档，恢复点按钮读取自动槽。")
 
 
 func _request_quit() -> void:
@@ -753,7 +871,7 @@ func _refresh_view_controls() -> void:
 	zoom_button.text = "近景 [F]" if farm_view.zoom_level == 1 else "全图 [F]"
 	sound_button.text = "声音：开 [M]" if farm_view.action_audio.enabled else "声音：关 [M]"
 	zoom_button.tooltip_text = "滚轮或 F 切换全图 / 2× 近景；近景跟随角色，不改变操作距离。"
-	sound_button.tooltip_text = "短操作音只在成功翻土、播种、浇水、收获或补水时播放；默认关闭。"
+	sound_button.tooltip_text = "短操作音只在成功作业时播放；首次默认关闭，声音与视角设置自动单独保存。"
 
 
 func _panels() -> Dictionary:
@@ -778,6 +896,8 @@ func _close_panel(key: String) -> void:
 func _market_closed() -> void:
 	farm_view.interaction_enabled = true
 	farm_view.grab_focus()
+	var target := farm_view.tutorial.spatial_target()
+	if not target.title.is_empty(): _show_feedback(target.title + "；WASD / 方向键移动，仍需走近。")
 
 
 func _input(event: InputEvent) -> void:
@@ -856,6 +976,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
+	if not _smoke_test and _capture_path.is_empty() and not _restoring and not _dialog_active:
+		_recovery_seconds += _delta
+		if _recovery_seconds >= RECOVERY_INTERVAL:
+			_recovery_seconds = 0.0
+			if _has_progress and _dirty: _save_recovery()
 	if _milestone_seconds > 0:
 		_milestone_seconds = maxf(0, _milestone_seconds - _delta)
 		if _milestone_seconds == 0: _milestone_label.hide()

@@ -156,6 +156,7 @@ func _write_route() -> void:
 	view.simulation.automation.set_thresholds(reading + 0.5, reading + 5)
 	_advance_until(func() -> bool: return not view.farm.journey.improvement.proof.is_empty(), 50)
 	_expect(view.tutorial.current().id == "complete", "All nine evidence-backed route objectives complete in the exported game.")
+	await _verify_optimizations()
 	for pair in [[KEY_E, app.workbench_panel], [KEY_I, app.sensor_panel], [KEY_T, app.automation_panel], [KEY_L, app.lab_panel], [KEY_H, app.tutorial_panel]]:
 		await _tap(pair[0])
 		_expect(pair[1].visible, "Exported UI opens actual panel: " + str(pair[0]))
@@ -194,6 +195,33 @@ func _read_route() -> void:
 	await _button(app.quit_dialog.get_cancel_button())
 	_expect(not app.quit_dialog.visible and view.interaction_enabled, "Actual Cancel returns to the farm.")
 	await _capture("release-resumed-1440x900")
+
+
+func _verify_optimizations() -> void:
+	var original := _state()
+	app._open_tutorial(2)
+	var panel: Control = app.tutorial_panel.comparison_panel
+	panel.start_input.value = 22
+	panel.stop_input.value = 30
+	await _button(panel.run_button)
+	for index in range(200):
+		if panel.last_result.get("ok", false): break
+		await app.get_tree().process_frame
+	_expect(panel.last_result.get("ok", false) and panel.last_result.same_weather and panel.last_result.same_sensor_rng, "Exported trial runs with matching weather and sensor randomness.")
+	_expect(panel.last_result.b.harvest == 6 and panel.last_result.challenges[0].done, "Exported real candidate meets limited-water challenge.")
+	_expect(_state() == original, "Exported comparison leaves actual farm and RNG untouched.")
+	await _capture("release-comparison-1440x900")
+	app.get_window().size = Vector2i(1152, 720)
+	await _capture("release-comparison-1152x720")
+	app.get_window().size = Vector2i(1440, 900)
+	app.tutorial_panel.close_panel()
+	_expect(app._save_recovery().ok and app.recovery_service.read().ok, "Exported separate recovery checkpoint validates.")
+	_expect(not app.save_service.exists(), "Recovery does not silently create a manual save.")
+	app._request_recovery()
+	_expect(app.load_dialog.visible, "Exported recovery requires confirmation.")
+	await _button(app.load_dialog.get_ok_button())
+	_expect(_state() == original and app._loaded_recovery, "Exported confirmed recovery restores exact state.")
+	_expect(app.preferences.save(1, false).ok and app.preferences.read().zoom == 1, "Exported ConfigFile preferences round-trip in isolated path.")
 
 
 func _exit_route(phase: String) -> void:

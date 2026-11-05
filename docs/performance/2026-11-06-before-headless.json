@@ -1,0 +1,78 @@
+{
+	"cases": [
+		{
+			"bytes": 51237,
+			"guidance_us": 329.833333333333,
+			"hidden_panels_us": 774.1,
+			"ledger": 1,
+			"read_ok": true,
+			"read_us": 9383,
+			"rows_us": 54.4,
+			"save_ok": true,
+			"save_us": 51607,
+			"simulation": [
+				{
+					"advance_step_us": 3246.5,
+					"speed": 1,
+					"weather": "clear"
+				},
+				{
+					"advance_step_us": 3342.43333333333,
+					"speed": 1,
+					"weather": "rain"
+				},
+				{
+					"advance_step_us": 3252.73333333333,
+					"speed": 12,
+					"weather": "clear"
+				},
+				{
+					"advance_step_us": 3292.6,
+					"speed": 12,
+					"weather": "rain"
+				}
+			],
+			"totals_us": 1.33333333333333
+		},
+		{
+			"bytes": 2210149,
+			"guidance_us": 6883.63333333333,
+			"hidden_panels_us": 12007.3,
+			"ledger": 10001,
+			"read_ok": true,
+			"read_us": 525606,
+			"rows_us": 1451.06666666667,
+			"save_ok": true,
+			"save_us": 958197,
+			"simulation": [
+				{
+					"advance_step_us": 66962.1,
+					"speed": 1,
+					"weather": "clear"
+				},
+				{
+					"advance_step_us": 64873.9333333333,
+					"speed": 1,
+					"weather": "rain"
+				},
+				{
+					"advance_step_us": 68793.4333333333,
+					"speed": 12,
+					"weather": "clear"
+				},
+				{
+					"advance_step_us": 63330.8,
+					"speed": 12,
+					"weather": "rain"
+				}
+			],
+			"totals_us": 4217.16666666667
+		}
+	],
+	"cpu": "Intel(R) Core(TM) i9-14900HX",
+	"display": "headless",
+	"engine": "4.7.2-stable (official)",
+	"fixture": "production buy/return, 30 function repetitions; fixed 5-minute steps; isolated slots",
+	"label": "before",
+	"os": "Windows"
+}

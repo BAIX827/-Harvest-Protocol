@@ -304,6 +304,7 @@ func _result(result: Dictionary) -> void:
 
 
 func _refresh() -> void:
+	if not visible: return
 	if chart == null: return
 	var farm := controller.economy.farm
 	var clock := controller.economy.clock

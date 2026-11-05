@@ -247,6 +247,7 @@ func _result(result: Dictionary) -> void:
 
 
 func _refresh() -> void:
+	if not visible: return
 	if choices.size() != 3: return
 	var farm := engineering.economy.farm
 	var state: Dictionary = farm.engineering

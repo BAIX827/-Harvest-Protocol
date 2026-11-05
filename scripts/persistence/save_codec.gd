@@ -14,6 +14,7 @@ const LearningSnapshot = preload("res://scripts/progression/learning_snapshot.gd
 const TutorialSnapshot = preload("res://scripts/progression/tutorial_snapshot.gd")
 const MAX_MINUTES: int = 525600000
 const MAX_CASH: int = 1000000000000
+const LedgerLimits = preload("res://scripts/persistence/ledger_limits.gd")
 
 
 static func capture(view: Control, pause_override: Variant = null) -> Dictionary:
@@ -164,8 +165,8 @@ static func validate(payload: Variant) -> Dictionary:
 
 
 static func _ledger(value: Variant, next_id: Variant, cash: int, now: int) -> Dictionary:
-	if not value is Array or value.is_empty() or value.size() > 50000 or not whole(next_id, 2, 50001) or int(next_id) != value.size() + 1:
-		return _bad("账本长度或下一个交易编号无效。")
+	if not value is Array or value.is_empty() or value.size() > LedgerLimits.MAX_ENTRIES or not whole(next_id, 2, LedgerLimits.MAX_ENTRIES + 1) or int(next_id) != value.size() + 1:
+		return _bad("账本长度或下一个交易编号无效（最多 50,000 条，含初始资金）。超限文件请保留原件，读取最近有效备份；不要删除流水或修改编号。")
 	var config := Farm.EconomyCatalog.config()
 	var balance: int = 0
 	var last_minute: int = 480
@@ -252,6 +253,7 @@ static func apply(view: Control, candidate: Dictionary) -> void:
 	target.cash = source.cash
 	target.watering_charges = source.watering_charges
 	target.ledger.assign(source.ledger.duplicate(true))
+	target.ledger_generation += 1
 	target.next_transaction_id = source.next_transaction_id
 	target.trade_in_progress = false
 	view.player.position = candidate.player.position

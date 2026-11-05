@@ -359,6 +359,29 @@ func _draw() -> void:
 				draw_rect(Rect2((center + offset).floor(), Vector2(2, 3)), tint)
 	draw_rect(Rect2(Vector2.ZERO, Vector2.ONE * 24.0 * TILE), Color("566854"), false, 2.0)
 	draw_set_transform(Vector2.ZERO)
+	_draw_task_guidance()
+
+
+func _draw_task_guidance() -> void:
+	var guide := tutorial.spatial_target()
+	if not farm.contains(guide.cell): return
+	var cell_size: float = geometry().size.x / 24.0
+	if guide.coverage:
+		var area := Rect2(cell_center(Engineering.Network.COVERAGE.position) - Vector2.ONE * cell_size / 2, Vector2(Engineering.Network.COVERAGE.size) * cell_size)
+		draw_rect(area, Color(0.66, 0.76, 0.55, 0.12))
+		draw_rect(area, Color("a9c18b"), false, 2)
+	var center := cell_center(guide.cell)
+	var safe := Rect2(Vector2.ONE * 25, (size - Vector2.ONE * 50).max(Vector2.ONE))
+	if safe.has_point(center):
+		draw_rect(Rect2(center - Vector2.ONE * cell_size * 0.4, Vector2.ONE * cell_size * 0.8), Color("f3dfaa"), false, 2)
+	else:
+		var direction := (center - size / 2).normalized()
+		var arrow := center.clamp(safe.position, safe.end)
+		var side := direction.orthogonal() * 7
+		draw_colored_polygon(PackedVector2Array([arrow + direction * 10, arrow - direction * 8 + side, arrow - direction * 8 - side]), Color("f3dfaa"))
+	var font := get_theme_default_font()
+	# Text lives in the main guide; arrow and square remain language independent.
+	if guide.coverage: draw_string(font, Vector2(12, 22), "工程覆盖区 · 金色方框 / 边缘箭头指向当前地块", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("f3dfaa"))
 
 
 func _pixel(x: float, y: float, width: float, height: float, color: String) -> void:

@@ -413,3 +413,13 @@
 - 本次只复核与诊断，技术栈、配置、接口和 v6 不变。`SaveCodec._ledger` 当前允许至多 50,000 条流水（含初始资金），`EconomyModel._commit` 没有对应运行时限制；已隔离复现下一笔合法交易后保存被拒绝，旧主档不变。后续修复必须让运行与可保存约束一致，并保留资金 / 库存 / 教程证据守恒；不能直接丢掉账本明细来绕过校验。
 - `SaveService` 当前仍要求相同引擎版本和配置指纹；已有旧版导入不等于任意平衡参数可兼容。后续调参 / 升级需先验证迁移与旧档保留。
 - 账本扫描、隐藏面板刷新、节点图重建与整图绘制是测量候选，尚未判定为性能故障。官方 profiler / 手动计时及独立用户偏好配置的候选与验证边界见 [当前优化评估](OPTIMIZATION_REVIEW_2026-11-06.md)；不凭推测换引擎或整体重写渲染。
+
+## 2026-11-06 · 优化实施规格（替代上述对应边界）
+
+- `ledger_limits.gd` 共享50,000条、12 MiB嵌套JSON账本预算和可保存余额上限，成交前检查所有公共交易及 Engineering.refill 的直接提交入口；4 MiB余量用于当前有界农场 / 历史 / 证明状态。旧v6读取规则未放宽，也未按新交易预算额外拒绝本来有效的旧档，完整文件仍限16 MiB。超限错误给出保留原件 / 有效备份建议，不删流水。缓存首次扫描实际记录，随后按新增尾部更新，Codec.apply 的 ledger_generation 作废缓存，不进入payload和指纹。
+- `TutorialController.spatial_target` 读取现有目标推导现场位置，FarmView 在原点击坐标之外绘制方框 / 覆盖 / 屏外箭头；main 返回面板时显示提示。没有角色或农场状态写入，工具作用距离保持原规则。
+- `comparison_trial.gd` 提供 begin / advance_trial / finish 与同步 run，共用原 FarmState、Simulation、Economy、Tools、Engineering、Sensor / Automation 控制器。固定24h、六格、18%、同RNG同装备同水电，只有阈值不同；比较实际资源和收获。UI每帧4步且关闭H暂缓，未完成不能授予结果。两项挑战只保留会话报告，未增加农场保存字段 / 参数，不引入v7或旁路持久化证明。
+- `main` 的恢复服务基于当前主档路径派生 `.recovery.json`，复用 SaveService 的验证 / 临时文件 / 备份 / 替换逻辑；有游玩且dirty每120现实秒检查，模态确认 / 读取时不写，手动档独立。恢复确认后标为dirty，F5才更新手动档；新农场经相同Codec验证应用，确认不会删除文件。启动只发现自动槽也暂停提示，不隐式读取。测试与release验收通过save_path覆盖同时隔离主 / 恢复 / 偏好；smoke/capture不读取或写偏好且不定时恢复。
+- `user_preferences.gd` 用原生 ConfigFile，独立默认 user://preferences.cfg；仅保存合法缩放1/2和布尔声音。临时写入回读后同目录替换，失败可见。无配置时默认近景 / 静音，读农场不覆盖偏好。
+- 五个隐藏面板延迟刷新、打开时重新取真实状态，GraphEdit仅在边变化时重建连线。测量收益与限制见 [实施证据](OPTIMIZATION_DELIVERY_2026-11-06.md)，没有据此缓存整图或更换底层绘制。无新依赖、引擎 / 经济参数 / v6指纹变动。
+- 新专项接入 check-project，benchmark独立运行不作为性能门槛；Windows默认 .3，包检查默认目标同步 .3，原 .1/.2产物不覆盖。release write阶段增加真实按钮对照、独立恢复确认及偏好回读，后续read仍检查完整自动前态与继续供水。
