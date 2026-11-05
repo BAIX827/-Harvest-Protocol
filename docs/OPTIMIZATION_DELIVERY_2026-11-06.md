@@ -39,3 +39,7 @@
 已有完整项目回归通过；新增账本、试验、恢复与设置、原生按钮 / 地图 / 两尺寸截图等实际结果以 TEST_REPORT 最新实施节为准。未执行真人回访、第二台硬件、高DPI / Mac / ARM、扬声器听感或真实断电验证。[真人试玩方案](NOVICE_PLAYTEST_PLAN.md) 提供3～5人任务和记录模板，当前尚无真人样本。
 
 技术依据：[ConfigFile](https://docs.godotengine.org/en/stable/classes/class_configfile.html)、[GraphEdit](https://docs.godotengine.org/en/stable/classes/class_graphedit.html)、[CPU optimization](https://docs.godotengine.org/en/stable/tutorials/performance/cpu_optimization.html)。本轮复用原生能力并测量热点，不把 stable 网页标签当成项目版本升级。
+
+## 最终交付
+
+已从干净提交 `958a56b` 默认重跑完整检查并生成 .3，独立ZIP启动和87项原生检查通过，已解压同版本文件夹供双击；精确SHA、文件大小与隔离验收收据见 [TEST_REPORT末节](TEST_REPORT.md)。之后仅更新收据文档，包内来源不改写。当前可执行优化已完成，真人与其他环境仍按上文待验证。

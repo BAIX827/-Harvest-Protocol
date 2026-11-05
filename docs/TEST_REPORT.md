@@ -598,3 +598,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\check-windows-packag
 - 新版release验收器先在源码原生预验write62项通过，包含完整九目标与真实试验 / 恢复 / 偏好；这不是最终ZIP验收收据。最终包会另行正常启动、write/read/quit-save/discard验收。
 - 性能采用修正后的同一最终脚本，在隔离旧提交与当前实现各运行无界面 / 原生，原始JSON与前后表见 [实施证据](OPTIMIZATION_DELIVERY_2026-11-06.md)。只报告测到的函数 / 信号路径收益；未承诺总体FPS或保存显著提速。
 - 真人3～5人测试只交付方案，未执行。第二台设备、高DPI / Mac / ARM、扬声器听感、真实断电均仍待验证，现有窗口尺寸 / 确定性回归不外推这些环境。
+
+### 优化版 Windows 最终交付收据
+
+- 构建源提交 `958a56b8eb28307b6c959890f2bbf614bd880a86`；默认 `tools/build-windows.ps1` 再执行全部检查，原有13组回归全部通过，新增账本21 / 公平试验29 / 恢复与地图31项，独立进程写19 / 读10，以及导入 / 启动 / 最终PASS均通过。未使用SkipChecks，构建时工作区干净。
+- 新包 `builds/Fieldworks-0.1.0-playtest.3-windows-x86_64.zip` 为38,380,245字节，SHA-256 `8bf2c90c8b46cdd2d9af3c93544cfdfcbd37fdf2a4f6daf3bae3d09a2f9ef24c`。BUILD_INFO确认 .3 / 上述源提交 / `source_dirty=false` / `checks_skipped=false` / Godot4.7.2 / v6 / unsigned。
+- 默认 `tools/check-windows-package.ps1` 在全新中文 / 空格路径解压实际ZIP，八文件清单和全部7项payload哈希通过；真实独立EXE正常启动、write63 / read10 / quit-save7 / discard7共87项原生检查通过，日志无引擎 / 脚本错误。
+- write包含原九目标、实际按钮分帧对照、候选限水挑战真实达成、正式农场字段与RNG不变、独立恢复写入 / 确认 / 回读、ConfigFile偏好回读和两尺寸截图；read在新进程精确恢复全部保存字段与自动前态，再实际出水耗电；退出按实际按钮和文件字节确认。
+- 收据 `tmp/qa/windows-package-e162bc951e364b57a773878e2477337e/package-result.json`。已查看独立包最小尺寸对照与农场截图；另将同一ZIP解压至 `builds/Fieldworks-0.1.0-playtest.3-windows-x86_64/` 供双击，7项payload哈希与验收包一致，不重复宣称另一次全程试玩。
+- 本次后续仅追加真实收据与当前说明，不修改已验程序或重建包，BUILD_INFO保留真实构建源。旧包.1/.2保留，未上传二进制或发布GitHub Release。真人与其他环境的未验边界保持上一节。
