@@ -578,3 +578,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\check-windows-packag
 - `tools/check-windows-package.ps1` 将 ZIP 解压到全新中文 / 空格目录，独立 EXE 正常启动通过；write 53、read 10、quit-save 7、discard 7，共 77 项原生检查通过。运行中保存、新进程续接、保存退出与放弃退出均验证，日志无引擎 / 脚本错误。
 - 已查看独立程序农场与 1152×720 路线截图，新目标提示与阶段反馈在导出程序中可见。验收收据在 `tmp/qa/windows-package-f584d73d306042a0889c928acd5e6925/package-result.json`；测试档全部隔离。
 - 当前 .2 已完成本机 Windows 包验收；旧 .1 包保留历史，不生成虚构 GitHub Release 链接。随后提交仅追加文档收据，不改变包的 owning code / config；包内 BUILD_INFO 始终指向上述真实构建提交。
+
+## 2026-11-06 · 优化评估的源码回归与账本诊断
+
+- 基线 `2c092fe`，固定本地 Godot `4.7.2.stable.official.ed1daf0bf`；未更改生产脚本、配置、测试或 Windows 包。
+- 本次真实执行 `tools/check-project.ps1`：导入、启动通过；地图 55、工具 82、环境 43、作物 50、经济 64、保存 72、灌溉 109、测量 74、自动 60、教学 78、路线 66、呈现 50、反馈专项 61，独立进程写入 19 / 读取 10，最终 PASS。日志在 `tmp/qa` 各既有检查名下。首次受限环境无法打开 `user://` 而失败；正常权限重跑通过，不掩盖首次失败。
+- 额外隔离边界诊断：使用正式采购 / 原价退货累积账本，50,000 条校验及保存成功（10,889,929 字节）；下一笔退货仍成功，50,001 条后保存返回 `invalid_live_state` / 账本编号或长度无效。已有主档字节未变且可读取，资金 / 备用管回到 600 / 0。此处“诊断成功”表示复现缺陷，不表示产品问题已修复。
+- 诊断脚本 `tmp/qa/optimization-review-2026-11-06/ledger_boundary.gd`，收据 `ledger-58292/result.json`。第一次脚本对字节数组误用字符串散列方法导致解析失败，改成文件字符串散列后复现；临时脚本不入库。全部农场存档隔离于项目 tmp。
+- 此次是源码回归与模型边界诊断；没有重做 Windows 包验收 / 原生桌面完整路线、真人新手回访、帧耗时基准、DPI / 其他硬件 / Mac、听感或断电测试。建议与证据分别见 [当前优化评估](OPTIMIZATION_REVIEW_2026-11-06.md)，旧阶段快照保留。

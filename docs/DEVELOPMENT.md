@@ -407,3 +407,9 @@
 - 新 test_playtest_feedback.gd 接入 check-project；基于报告湿度、实际操作、安装前置、无效探头、键码不一致、菜单输入、读档与两尺寸验证。旧 world 四角测试显式切全图，呈现测试遵循新默认 / 会话约定，原点击 / 守恒断言保留。
 
 参考官方资料：[InputEventKey](https://docs.godotengine.org/en/stable/classes/class_inputeventkey.html)、[Using InputEvent](https://docs.godotengine.org/en/stable/tutorials/inputs/inputevent.html)。引用用于原生 API 语义，不代表引擎升级或对所有外设验证完成。
+
+## 2026-11-06 · 评估发现的当前技术边界
+
+- 本次只复核与诊断，技术栈、配置、接口和 v6 不变。`SaveCodec._ledger` 当前允许至多 50,000 条流水（含初始资金），`EconomyModel._commit` 没有对应运行时限制；已隔离复现下一笔合法交易后保存被拒绝，旧主档不变。后续修复必须让运行与可保存约束一致，并保留资金 / 库存 / 教程证据守恒；不能直接丢掉账本明细来绕过校验。
+- `SaveService` 当前仍要求相同引擎版本和配置指纹；已有旧版导入不等于任意平衡参数可兼容。后续调参 / 升级需先验证迁移与旧档保留。
+- 账本扫描、隐藏面板刷新、节点图重建与整图绘制是测量候选，尚未判定为性能故障。官方 profiler / 手动计时及独立用户偏好配置的候选与验证边界见 [当前优化评估](OPTIMIZATION_REVIEW_2026-11-06.md)；不凭推测换引擎或整体重写渲染。

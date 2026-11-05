@@ -178,3 +178,17 @@ README、流程、TEST_REPORT、WORK_LOG 已同步并新增玩家报告和原始
 - 独立包已从干净 `15c5b6f` 默认构建并在新解压目录验收：正常启动、77 项保存 / 路线 / 退出，八文件及校验清单通过。README 当前版本更新为 .2 已交付；此前本节“待收据”是构建前节点，现已落实。
 - 对照 BUILD_INFO、zip.sha256、package-result 与原生截图，TEST_REPORT 的源提交 / 哈希 / 数字和实际结果一致；仅包结果收据与当前说明在后续文档提交，未改 package 来源字段。旧阶段 .1、全图与玩家 5 / 9 只作为标明时期的历史，不当作当前行为。
 - 当前未发现本轮文档与 owning code / config / tests 的未解释冲突。真人新手理解效果、其他机器 / Mac / DPI / 听感 / 断电仍不在已通过范围。
+
+## 2026-11-06 · 优化评估完成回审
+
+| 核对项 | owning source / 本次证据 | 结论与处理 |
+| --- | --- | --- |
+| 当前交付与历史反馈 | Git `2c092fe`、README、流程末节、tutorial / farm_view / panel、历史试玩 | .2 与已完成湿度 / 近景 / 下一步 / 输入修复保持现状；5 / 9 仍是旧记录。本次评估不冒充新玩法或重打包 |
+| 长期账本与保存 | EconomyModel._commit、SaveCodec._ledger、SaveService.save、隔离 `ledger-58292/result.json` | 实际确认 50,000 条可保存、50,001 条仍能成交但不能保存新状态，旧档字节不变可读。README / DEVELOPMENT 明示未修复，TEST_REPORT 区分“复现成功”与“产品通过” |
+| 工程操作引导 | assembly_hint、FarmView._draw_engineering、H 定位实现 | 现有逐项提示、覆盖边框与定位已存在；建议为强化任务相关空间提示，未误写成完全缺失覆盖显示 |
+| 收益和后续目标 | H 计量与预算、current/hint、tutorial.json、自主调整 proof | 已有累计真实账目，尚无同条件节水比较；九目标后是继续自由种植 / 调参。新增对照和挑战仅建议，不能报为已立项或已完成 |
+| 性能与适配 | rows / totals、panel refresh / GraphEdit / chart、FarmView._draw、project.godot / CTheme | 扫描与重绘是测量候选，未断言卡顿；已有帧率确定性检查不等于真实性能基准，窗口尺寸通过不等于高 DPI / 跨硬件通过 |
+| 技术选择与迁移 | SaveService 引擎 / 配置指纹、官方 profiler / saving 文档 | 无新依赖或引擎升级；独立恢复槽、配置持久化、汇总与迁移都是候选，必须另行验证，不把放宽校验当兼容修复 |
+| 验证与文档入口 | 本次 check-project 最终 PASS、账本诊断、Markdown 链接 / Git 差异检查 | 新评估报告由 README 进入，流程 / DEVELOPMENT / TEST_REPORT / WORK_LOG 同步，原阶段记录保留。六份含链接文档的 19 个本地目标检查通过，差异空白检查通过 |
+
+未解决项：已复现账本边界；真人新手理解效果、首轮后目标、同条件收益对照、性能实测、长期恢复 / 迁移设计和其他环境验证。旧文档的“当前已通过保存回归”保留测试范围，不再被解读为无限交易容量已验证。本次生产代码与包没有变更。
